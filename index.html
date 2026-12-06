@@ -210,8 +210,8 @@
   }
   .grades-panel.active { display:block; animation:slideDown .2s ease; }
   @keyframes slideDown {from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:none}}
-  .grades-row { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
-  .grades-row input { width: 60px; padding:6px; border-radius:6px; border:1px solid var(--card-border); background:rgba(0,0,0,.2); color:#fff; text-align:center; outline:none; }
+  .grades-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--text); }
+  .grades-row input { width: 70px; padding:6px; border-radius:6px; border:1px solid var(--card-border); background:rgba(0,0,0,.2); color:#fff; text-align:center; outline:none; }
   .grades-row span { color:var(--muted); font-size:12px; }
   .grades-result { font-size:14px; font-weight:600; color:var(--good); margin-top:8px; }
   .grades-panel label { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); cursor:pointer; margin-top:8px; }
@@ -525,7 +525,7 @@
   </div>
 
   <div class="footer-version" id="footerVersion">
-    Версия 1.4 · История обновлений
+    Версия 1.5.2 · История обновлений
   </div>
 </div>
 
@@ -620,13 +620,7 @@ const BUILTIN_COURSES = [
     {label:"Семинарские занятия (2)", weight:0.25},
     {label:"Самостоятельная работа / СмартЛМС", weight:0.15},
   ]},
-  { id:"micro", name:"Микроэкономика", study:"1-2 модули", attest:"Аттестация: 2 модуль", groups:["m2"], items:[
-    {label:"Project", weight:0.18},
-    {label:"In-class assignment", weight:0.24},
-    {label:"Экзамен", weight:0.40},
-    {label:"Independent work", weight:0.09},
-    {label:"Independent work (доп.)", weight:0.09},
-  ]},
+  { id:"micro", name:"Микроэкономика", study:"1-2 модули", attest:"Аттестация: 2 модуль", groups:["m2"], hasMode:true, items:[] },
   { id:"macro", name:"Макроэкономика", study:"3-4 модули", attest:"Аттестация: 4 модуль", groups:["m4"], items:[
     {label:"Project", weight:0.12},
     {label:"Экзамен", weight:0.40},
@@ -699,6 +693,62 @@ const BUILTIN_COURSES = [
     {label:"Устный контроль", weight:0.20},
     {label:"Экзамен", weight:0.30},
   ]},
+  { id:"fac_eng_biz_main1", name:"Английский язык для делового общения. Основной курс - 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"Oral Assessment (OA)", weight:0.20},
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Final Assessment (FA)", weight:0.30},
+    {label:"Home Assignment (HA)", weight:0.10},
+    {label:"Attendance", weight:0.10},
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+  ]},
+  { id:"fac_eng_acad_prof1", name:"Английский язык для общих академических целей. Профессиональный курс – 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+    {label:"Home Assignment (HA)", weight:0.10},
+    {label:"Final Assessment (FA)", weight:0.30},
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Attendance", weight:0.10},
+    {label:"Oral Assessment (OA)", weight:0.20},
+  ]},
+  { id:"fac_eng_biz_adv1", name:"Английский язык для делового общения. Продвинутый курс - 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"Oral Assessment (OA)", weight:0.20},
+    {label:"Final Assessment (FA)", weight:0.30},
+    {label:"Attendance", weight:0.10},
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Home Assignment (HA)", weight:0.10},
+  ]},
+  { id:"fac_eng_comm_main1", name:"Английский язык для общих коммуникативных целей. Основной курс - 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+    {label:"Final Assessment (FA)", weight:0.30},
+    {label:"Home Assignment (HA)", weight:0.10},
+    {label:"Attendance", weight:0.10},
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Oral Assessment (OA)", weight:0.20},
+  ]},
+  { id:"fac_eng_comm_adv1", name:"Английский язык для общих коммуникативных целей. Продвинутый курс - 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+    {label:"Final Assessment (FA)", weight:0.30},
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Attendance", weight:0.10},
+    {label:"Home Assignment (HA)", weight:0.10},
+    {label:"Oral Assessment (OA)", weight:0.20},
+  ]},
+  { id:"fac_eng_acad_adv1", name:"Английский язык для общих академических целей. Продвинутый курс - 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"Final Assessment (FA)", weight:0.30},
+    {label:"Home Assignment (HA)", weight:0.10},
+    {label:"Oral Assessment (OA)", weight:0.20},
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Attendance", weight:0.10},
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+  ]},
+  { id:"fac_eng_comm_base1", name:"Английский язык для общих коммуникативных целей. Базовый курс - 1", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_eng"], isFacultative:true, items:[
+    {label:"Written Assessment (WA)", weight:0.20},
+    {label:"Attendance", weight:0.10},
+    {label:"Oral Assessment (OA)", weight:0.20},
+    {label:"Home Assignment (HA)", weight:0.10},
+    {label:"English Grammar and Vocabulary Test", weight:0.10},
+    {label:"Final Assessment (FA)", weight:0.30},
+  ]},
   { id:"fac_vibe", name:"Вайб-кодинг: как менеджеру быстро собрать MVP", study:"2 модуль", attest:"Аттестация: 2 модуль", groups:["m2", "facultative", "fac_other"], isFacultative:true, items:[
     {label:"A. Постановка задачи и границы MVP", weight:0.25},
     {label:"B. Работоспособность решения", weight:0.35},
@@ -716,27 +766,78 @@ const BUILTIN_COURSES = [
   ]},
 ];
 
-const SOCIOLOGY_FORMULAS = {
-  auto: [
-    {label:"Посещение лекций", weight:0.10},
-    {label:"Семинарская активность", weight:0.40},
-    {label:"Эссе", weight:0.25},
-    {label:"Контрольная работа", weight:0.25},
-  ],
-  exam: [
-    {label:"Экзамен", weight:0.40},
-    {label:"Посещение лекций", weight:0.10 * 0.6},
-    {label:"Семинарская активность", weight:0.40 * 0.6},
-    {label:"Эссе", weight:0.25 * 0.6},
-    {label:"Контрольная работа", weight:0.25 * 0.6},
-  ]
+const COURSE_FORMULAS = {
+  soc2: {
+    auto: [
+      {label:"Посещение лекций", weight:0.10},
+      {label:"Семинарская активность", weight:0.40},
+      {label:"Эссе", weight:0.25},
+      {label:"Контрольная работа", weight:0.25},
+    ],
+    exam: [
+      {label:"Экзамен", weight:0.40},
+      {label:"Посещение лекций", weight:0.10 * 0.6},
+      {label:"Семинарская активность", weight:0.40 * 0.6},
+      {label:"Эссе", weight:0.25 * 0.6},
+      {label:"Контрольная работа", weight:0.25 * 0.6},
+    ]
+  },
+  soc4: {
+    auto: [
+      {label:"Посещение лекций", weight:0.10},
+      {label:"Семинарская активность", weight:0.40},
+      {label:"Эссе", weight:0.25},
+      {label:"Контрольная работа", weight:0.25},
+    ],
+    exam: [
+      {label:"Экзамен", weight:0.40},
+      {label:"Посещение лекций", weight:0.10 * 0.6},
+      {label:"Семинарская активность", weight:0.40 * 0.6},
+      {label:"Эссе", weight:0.25 * 0.6},
+      {label:"Контрольная работа", weight:0.25 * 0.6},
+    ]
+  },
+  micro: {
+    exam: [
+      {label:"Самостоятельная работа 1", weight:0.08},
+      {label:"Самостоятельная работа 2", weight:0.08},
+      {label:"Контрольная работа", weight:0.24},
+      {label:"Проект", weight:0.08},
+      {label:"Семинарская активность", weight:0.12},
+      {label:"Экзамен", weight:0.40},
+    ],
+    auto: [
+      {label:"Самостоятельная работа 1", weight:0.08 / 0.6},
+      {label:"Самостоятельная работа 2", weight:0.08 / 0.6},
+      {label:"Контрольная работа", weight:0.24 / 0.6},
+      {label:"Проект", weight:0.08 / 0.6},
+      {label:"Семинарская активность", weight:0.12 / 0.6},
+    ]
+  }
 };
+
+const DEFAULT_MODE = { micro: 'exam' };
 
 const CHANGELOG = [
   {
-    version: "1.4",
+    version: "1.5.2",
     date: "Сегодня",
-    desc: "Добавлен мини-калькулятор семинаров (и лекций), возможность ручного ввода итогового балла для зачётки, сохранение текущего выбора факультативов при изменении."
+    desc: "Исправлена ошибка с NaN. Теперь пустые поля игнорируются при расчете без поломки итоговой суммы."
+  },
+  {
+    version: "1.5.1",
+    date: "Ранее",
+    desc: "Мини-калькулятор посещаемости стал универсальнее (названия полей и нулевые значения по умолчанию). Добавлено предупреждение о приблизительном расчете."
+  },
+  {
+    version: "1.5",
+    date: "Ранее",
+    desc: "Микроэкономика: добавлен переключатель режимов. Добавлены 7 факультативов по английскому языку."
+  },
+  {
+    version: "1.4",
+    date: "Ранее",
+    desc: "Добавлен мини-калькулятор семинаров (и лекций), возможность ручного ввода итогового балла для зачётки."
   },
   {
     version: "1.3",
@@ -802,10 +903,18 @@ function getAllCourses() {
   return [...BUILTIN_COURSES, ...state.customCourses];
 }
 
+function courseHasMode(course) {
+  return !!(course.isSociology || course.hasMode);
+}
+
+function getDefaultMode(course) {
+  return DEFAULT_MODE[course.id] || 'auto';
+}
+
 function getCourseItems(course) {
-  if (course.isSociology) {
-    const mode = state.active[`${course.id}:mode`] || 'auto';
-    return SOCIOLOGY_FORMULAS[mode];
+  if (COURSE_FORMULAS[course.id]) {
+    const mode = state.active[`${course.id}:mode`] || getDefaultMode(course);
+    return COURSE_FORMULAS[course.id][mode];
   }
   return course.items;
 }
@@ -949,12 +1058,14 @@ function render() {
       
       let itemsHTML = "";
       
-      if (course.isSociology) {
-        const mode = state.active[`${course.id}:mode`] || 'auto';
+      if (courseHasMode(course)) {
+        const mode = state.active[`${course.id}:mode`] || getDefaultMode(course);
+        const autoLabel = course.id === 'micro' ? 'Без экзамена (автомат)' : 'Автомат';
+        const examLabel = course.id === 'micro' ? 'С экзаменом' : 'С экзаменом';
         itemsHTML += `
           <div class="switch-container">
-            <button class="switch-btn ${mode === 'auto' ? 'active' : ''}" data-id="${course.id}" data-mode="auto">Автомат</button>
-            <button class="switch-btn ${mode === 'exam' ? 'active' : ''}" data-id="${course.id}" data-mode="exam">С экзаменом</button>
+            <button class="switch-btn ${mode === 'auto' ? 'active' : ''}" data-id="${course.id}" data-mode="auto">${autoLabel}</button>
+            <button class="switch-btn ${mode === 'exam' ? 'active' : ''}" data-id="${course.id}" data-mode="exam">${examLabel}</button>
           </div>
         `;
       }
@@ -970,7 +1081,6 @@ function render() {
         }
 
         const blockBadge = it.isBlock ? `🔒` : "";
-        // Определяем, есть ли смысл считать семинары/лекции (если в названии есть "семинар" или "лекц")
         const isSeminarType = /семинар|лекц/i.test(it.label);
         const gradesBtn = isSeminarType ? `<button class="btn-grades" data-id="${course.id}" data-index="${j}" title="Рассчитать балл">📊</button>` : "";
 
@@ -1081,7 +1191,6 @@ function renderElectiveCheckboxes() {
   electives.forEach(course => {
     const label = document.createElement("label");
     label.className = "elective-label";
-    // Если уже выбран, ставим галочку
     const isChecked = state.electiveChoice.includes(course.id) ? "checked" : "";
     label.innerHTML = `
       <input type="checkbox" value="${course.id}" ${isChecked} />
@@ -1111,7 +1220,6 @@ function renderFacultativeCheckboxes() {
   allFac.forEach(course => {
     const label = document.createElement("label");
     label.className = "elective-label";
-    // Если уже выбран, ставим галочку
     const isChecked = state.facultativeChoice.includes(course.id) ? "checked" : "";
     label.innerHTML = `
       <input type="checkbox" value="${course.id}" ${isChecked} />
@@ -1160,7 +1268,6 @@ function attachEvents() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const field = btn.closest(".field");
-      // Проверяем, есть ли уже панель
       let panel = field.nextElementSibling;
       if (panel && panel.classList.contains("grades-panel")) {
         panel.classList.toggle("active");
@@ -1170,14 +1277,19 @@ function attachEvents() {
       panel = document.createElement("div");
       panel.className = "grades-panel active";
       panel.innerHTML = `
-        <div class="grades-row">
-          Всего: <input type="number" class="total-inp" value="13" min="1" />
-          Посещено: <input type="number" class="visited-inp" value="12" min="0" />
+        <div style="font-size:11px; color:var(--warn); margin-bottom:12px; line-height:1.4;">
+          ⚠️ Это лишь приблизительный расчет. Уточните формулу у вашего преподавателя!
         </div>
-        <label>
+        <div class="grades-row">
+          <span>Всего (занятий/заданий):</span> <input type="number" class="total-inp" value="0" min="0" />
+        </div>
+        <div class="grades-row">
+          <span>Выполнено (посещено):</span> <input type="number" class="visited-inp" value="0" min="0" />
+        </div>
+        <label style="margin-top: 12px;">
           <input type="checkbox" class="round-check" /> Округлить балл
         </label>
-        <div class="grades-result">Результат: 9.23</div>
+        <div class="grades-result">Результат: 0.00</div>
         <div style="display:flex; gap:8px; margin-top:8px;">
           <button class="btn primary apply-grades" style="flex:1; font-size:12px; padding:6px;">Применить</button>
           <button class="btn close-grades" style="flex:1; font-size:12px; padding:6px;">Отмена</button>
@@ -1191,9 +1303,15 @@ function attachEvents() {
       const resultEl = panel.querySelector(".grades-result");
 
       function calc() {
-        const total = parseInt(totalInp.value) || 1;
+        const total = parseInt(totalInp.value) || 0;
         const visited = parseInt(visitedInp.value) || 0;
+        if (total === 0) {
+          resultEl.textContent = `Результат: 0.00`;
+          return 0;
+        }
         let score = (visited / total) * 10;
+        if (score > 10) score = 10;
+        if (score < 0) score = 0;
         if (roundCheck.checked) score = Math.round(score);
         resultEl.textContent = `Результат: ${score.toFixed(2)}`;
         return score;
@@ -1238,9 +1356,6 @@ function attachEvents() {
           return;
         }
         
-        const rounded = Math.round(score);
-        const final5 = convertTo5Scale(rounded);
-        
         state.archive[id] = {
           isManual: true,
           manualScore: score,
@@ -1264,7 +1379,7 @@ function attachEvents() {
         items.forEach((_, i) => {
           delete state.active[`${id}:${i}`];
         });
-        if (course.isSociology) delete state.active[`${id}:mode`];
+        if (courseHasMode(course)) delete state.active[`${id}:mode`];
         saveState();
         render();
       }
@@ -1340,12 +1455,12 @@ function attachEvents() {
         }
       });
       
-      if (course.isSociology) {
-        state.archive[id].sociologyMode = state.active[`${id}:mode`] || 'auto';
+      if (courseHasMode(course)) {
+        state.archive[id].sociologyMode = state.active[`${id}:mode`] || getDefaultMode(course);
       }
       
       items.forEach((_, i) => delete state.active[`${id}:${i}`]);
-      if (course.isSociology) delete state.active[`${id}:mode`];
+      if (courseHasMode(course)) delete state.active[`${id}:mode`];
       
       saveState();
       
@@ -1415,21 +1530,28 @@ function updateCard(card) {
   let blockFail = false;
   let blockScore = 10;
 
+  // ГЛОБАЛЬНОЕ ИСПРАВЛЕНИЕ NaN
   inputs.forEach(inp => {
-    const val = inp.value;
-    if (val !== "") {
+    const rawVal = inp.value;
+    if (rawVal !== "" && rawVal !== null && rawVal !== undefined) {
       filledCount++;
-      const n = parseFloat(val.replace(",", "."));
-      const w = parseFloat(inp.dataset.weight);
+      
+      // Убираем пробелы и меняем запятую на точку
+      const cleanVal = String(rawVal).replace(",", ".").replace(/\s/g, "");
+      const n = parseFloat(cleanVal);
+      const w = parseFloat(inp.dataset.weight) || 0;
       
       if (inp.dataset.block === "true") {
-        blockScore = n;
-        if (n < 4) blockFail = true;
-        if (n < 4) inp.classList.add("block-fail");
+        blockScore = isNaN(n) ? 0 : n;
+        if (blockScore < 4) blockFail = true;
+        if (blockScore < 4) inp.classList.add("block-fail");
         else inp.classList.remove("block-fail");
       }
       
-      if (!isNaN(n)) sum += w * n;
+      // Если n - это реальное число (не NaN), только тогда добавляем в сумму
+      if (!isNaN(n)) {
+        sum += w * n;
+      }
     }
   });
 
@@ -1460,6 +1582,9 @@ function updateCard(card) {
     warningEl.classList.remove("active");
     return;
   }
+
+  // На случай, если sum всё же оказался NaN по какой-то дикой причине
+  if (isNaN(sum)) sum = 0;
 
   const clamped = Math.max(0, Math.min(10, sum));
   let finalScore = Math.round(clamped);
@@ -1503,11 +1628,12 @@ function calculateTarget(card, targetScore) {
   let emptyItems = []; 
 
   inputs.forEach((inp, index) => {
-    const val = inp.value;
-    const weight = parseFloat(inp.dataset.weight);
+    const rawVal = inp.value;
+    const weight = parseFloat(inp.dataset.weight) || 0;
     
-    if (val !== "") {
-      const n = parseFloat(val.replace(",", "."));
+    if (rawVal !== "" && rawVal !== null) {
+      const cleanVal = String(rawVal).replace(",", ".").replace(/\s/g, "");
+      const n = parseFloat(cleanVal);
       if (!isNaN(n)) currentSum += n * weight;
     } else {
       emptyItems.push({ weight: weight, label: items[index].label, isBlock: inp.dataset.block === "true" });
@@ -1634,13 +1760,14 @@ function renderRecord() {
       items.forEach((it, i) => {
         const val = arc.data[`${id}:${i}`];
         if (val !== undefined && val !== "") {
-          const n = parseFloat(val.replace(",", "."));
-          const w = parseFloat(it.weight);
+          const cleanVal = String(val).replace(",", ".").replace(/\s/g, "");
+          const n = parseFloat(cleanVal);
+          const w = parseFloat(it.weight) || 0;
           if (!isNaN(n)) sum += w * n;
           
           if (it.isBlock) {
-            blockScore = n;
-            if (n < 4) blockFail = true;
+            blockScore = isNaN(n) ? 0 : n;
+            if (blockScore < 4) blockFail = true;
           }
         }
       });
