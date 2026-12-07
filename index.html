@@ -199,6 +199,7 @@
   .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,140,255,.15)}
   .field input.warn-border{border-color:var(--warn);box-shadow:0 0 0 3px rgba(255,184,77,.15)}
   .field input.block-fail{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,107,107,.2);background:rgba(255,107,107,.05)}
+  .field input:disabled { background:rgba(0,0,0,.4); color:var(--muted); cursor:not-allowed; border-color: transparent; }
 
   .field input::-webkit-outer-spin-button,
   .field input::-webkit-inner-spin-button{ -webkit-appearance:none;margin:0 }
@@ -243,6 +244,21 @@
   .result-rounded.good{background:linear-gradient(135deg, #3ddc97, #1eb87a); -webkit-background-clip:text;background-clip:text;}
   .result-rounded.warn{background:linear-gradient(135deg, #ffb84d, #ff9500); -webkit-background-clip:text;background-clip:text;}
   .result-rounded.bad{background:linear-gradient(135deg, #ff6b6b, #d64545); -webkit-background-clip:text;background-clip:text;}
+
+  .auto-switch-container {
+    display: flex; background: rgba(0,0,0,.4); padding: 4px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--card-border);
+  }
+  .auto-switch-btn {
+    flex: 1; padding: 8px; border-radius: 8px; border: none; background: transparent;
+    color: var(--muted); font-weight: 600; font-size: 12px; cursor: pointer; transition: .2s;
+  }
+  .auto-switch-btn.active {
+    background: var(--accent); color: #fff;
+  }
+  .auto-warning {
+    font-size: 11px; color: var(--good); margin-top: 6px; display: none; background: rgba(61,220,151,.1); padding: 6px; border-radius: 6px; border: 1px dashed var(--good);
+  }
+  .auto-warning.active { display: block; }
 
   .warning-msg {
     font-size:11px;color:var(--bad);margin-top:6px;line-height:1.4;
@@ -412,11 +428,17 @@
     font-size: 13px; color: var(--text); line-height: 1.5;
   }
 
+  .footer-links {
+    display: flex; justify-content: center; gap: 24px; margin-top: 40px; flex-wrap: wrap;
+  }
   .footer-version {
-    text-align: center; margin-top: 40px; font-size: 12px; color: var(--muted);
-    cursor: pointer; transition: color 0.2s;
+    font-size: 12px; color: var(--muted); cursor: pointer; transition: color 0.2s;
   }
   .footer-version:hover { color: var(--accent); }
+
+  .feedback-iframe {
+    width: 100%; height: 60vh; border: none; border-radius: 8px;
+  }
 
   @media (max-width:650px){
     .grid{grid-template-columns:1fr}
@@ -524,8 +546,9 @@
     <div id="recordContainer" class="grid"></div>
   </div>
 
-  <div class="footer-version" id="footerVersion">
-    Версия 1.5.2 · История обновлений
+  <div class="footer-links">
+    <div class="footer-version" id="footerVersion">Версия 1.6.2 · История обновлений</div>
+    <div class="footer-version" id="footerFeedback" style="color:var(--accent);">💬 Оставить отзыв / Нашли ошибку?</div>
   </div>
 </div>
 
@@ -591,6 +614,20 @@
   </div>
 </div>
 
+<!-- Модалка для Google Forms -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal" style="max-width:700px; padding:0; overflow:hidden; background: rgba(20,26,48, 0.95);">
+    <div style="padding: 16px 24px 0;">
+      <h3 style="margin-bottom: 4px;">Обратная связь</h3>
+      <p style="margin-top:0; font-size:12px;">Форма анонимная. Я прочитаю всё, но не обещаю сделать всё и сразу.</p>
+    </div>
+    <iframe class="feedback-iframe" src="https://docs.google.com/forms/d/e/1FAIpQLSeh1A6k3cgTEVQ0bZEvHnFzFrln5DYnGQ9iBzTAYLLCAP--fg/viewform?embedded=true" frameborder="0" marginheight="0" marginwidth="0">Загрузка…</iframe>
+    <div class="modal-btns" style="padding: 16px 24px; background:#141a30; border-top: 1px solid var(--card-border);">
+      <button class="btn" id="feedbackClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const BUILTIN_COURSES = [
   { id:"alg", name:"Алгебра и анализ", study:"1-2 модули", attest:"Аттестация: 2 модуль", groups:["m2"], items:[
@@ -620,7 +657,14 @@ const BUILTIN_COURSES = [
     {label:"Семинарские занятия (2)", weight:0.25},
     {label:"Самостоятельная работа / СмартЛМС", weight:0.15},
   ]},
-  { id:"micro", name:"Микроэкономика", study:"1-2 модули", attest:"Аттестация: 2 модуль", groups:["m2"], hasMode:true, items:[] },
+  { id:"micro", name:"Микроэкономика", study:"1-2 модули", attest:"Аттестация: 2 модуль", groups:["m2"], isAutoPossible:true, items:[
+    {label:"Самостоятельная работа 1", weight:0.08},
+    {label:"Самостоятельная работа 2", weight:0.08},
+    {label:"Контрольная работа", weight:0.24},
+    {label:"Проект", weight:0.08},
+    {label:"Семинарская активность", weight:0.12},
+    {label:"Экзамен", weight:0.40},
+  ]},
   { id:"macro", name:"Макроэкономика", study:"3-4 модули", attest:"Аттестация: 4 модуль", groups:["m4"], items:[
     {label:"Project", weight:0.12},
     {label:"Экзамен", weight:0.40},
@@ -796,23 +840,6 @@ const COURSE_FORMULAS = {
       {label:"Эссе", weight:0.25 * 0.6},
       {label:"Контрольная работа", weight:0.25 * 0.6},
     ]
-  },
-  micro: {
-    exam: [
-      {label:"Самостоятельная работа 1", weight:0.08},
-      {label:"Самостоятельная работа 2", weight:0.08},
-      {label:"Контрольная работа", weight:0.24},
-      {label:"Проект", weight:0.08},
-      {label:"Семинарская активность", weight:0.12},
-      {label:"Экзамен", weight:0.40},
-    ],
-    auto: [
-      {label:"Самостоятельная работа 1", weight:0.08 / 0.6},
-      {label:"Самостоятельная работа 2", weight:0.08 / 0.6},
-      {label:"Контрольная работа", weight:0.24 / 0.6},
-      {label:"Проект", weight:0.08 / 0.6},
-      {label:"Семинарская активность", weight:0.12 / 0.6},
-    ]
   }
 };
 
@@ -820,44 +847,29 @@ const DEFAULT_MODE = { micro: 'exam' };
 
 const CHANGELOG = [
   {
-    version: "1.5.2",
+    version: "1.6.2",
     date: "Сегодня",
-    desc: "Исправлена ошибка с NaN. Теперь пустые поля игнорируются при расчете без поломки итоговой суммы."
+    desc: "Поле экзамена блокируется при выборе режима автомата. В зачётку сохраняется правильный балл (с учетом выбранного режима)."
   },
   {
-    version: "1.5.1",
+    version: "1.6.1",
     date: "Ранее",
-    desc: "Мини-калькулятор посещаемости стал универсальнее (названия полей и нулевые значения по умолчанию). Добавлено предупреждение о приблизительном расчете."
+    desc: "Возвращён переключатель для соцтеора. Для микроэкономики сделан переключатель в блоке результатов (с экзаменом / с автоматом). Добавлена проверка на возможность получения автомата."
+  },
+  {
+    version: "1.6.0",
+    date: "Ранее",
+    desc: "Двойной вывод для микроэкономики (с автоматом и без). Форма обратной связи. Технические улучшения и защита от сбоев памяти."
+  },
+  {
+    version: "1.5.2",
+    date: "Ранее",
+    desc: "Исправлена ошибка с NaN. Теперь пустые поля игнорируются при расчете без поломки итоговой суммы."
   },
   {
     version: "1.5",
     date: "Ранее",
     desc: "Микроэкономика: добавлен переключатель режимов. Добавлены 7 факультативов по английскому языку."
-  },
-  {
-    version: "1.4",
-    date: "Ранее",
-    desc: "Добавлен мини-калькулятор семинаров (и лекций), возможность ручного ввода итогового балла для зачётки."
-  },
-  {
-    version: "1.3",
-    date: "Ранее",
-    desc: "Добавлено мобильное меню, кнопка копирования оценки, история версий."
-  },
-  {
-    version: "1.2",
-    date: "Ранее",
-    desc: "Добавлены факультативы, выбор дисциплин, кнопки сброса, умная миграция и вечный ключ хранения."
-  },
-  {
-    version: "1.1",
-    date: "Ранее",
-    desc: "Добавлена Зачётка, симулятор целей, поддержка блокирующих элементов, 5-балльная шкала."
-  },
-  {
-    version: "1.0",
-    date: "Старт",
-    desc: "Первая версия калькулятора."
   }
 ];
 
@@ -904,11 +916,11 @@ function getAllCourses() {
 }
 
 function courseHasMode(course) {
-  return !!(course.isSociology || course.hasMode);
+  return !!(course.isSociology);
 }
 
 function getDefaultMode(course) {
-  return DEFAULT_MODE[course.id] || 'auto';
+  return 'auto';
 }
 
 function getCourseItems(course) {
@@ -939,7 +951,12 @@ const facultativePrompt = document.getElementById("facultativePrompt");
 let currentTab = "all";
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Ошибка сохранения", e);
+    alert("Не удалось сохранить данные. Возможно, переполнено хранилище браузера.");
+  }
 }
 
 function convertTo5Scale(score10) {
@@ -1060,14 +1077,21 @@ function render() {
       
       if (courseHasMode(course)) {
         const mode = state.active[`${course.id}:mode`] || getDefaultMode(course);
-        const autoLabel = course.id === 'micro' ? 'Без экзамена (автомат)' : 'Автомат';
-        const examLabel = course.id === 'micro' ? 'С экзаменом' : 'С экзаменом';
+        const autoLabel = 'Автомат';
+        const examLabel = 'С экзаменом';
         itemsHTML += `
           <div class="switch-container">
             <button class="switch-btn ${mode === 'auto' ? 'active' : ''}" data-id="${course.id}" data-mode="auto">${autoLabel}</button>
             <button class="switch-btn ${mode === 'exam' ? 'active' : ''}" data-id="${course.id}" data-mode="exam">${examLabel}</button>
           </div>
         `;
+      }
+
+      // Определяем, выбран ли для микро режим автомата
+      let isMicroAuto = false;
+      if (course.isAutoPossible) {
+        const autoBtn = state.active[`${course.id}:auto-mode`] || 'exam';
+        isMicroAuto = autoBtn === 'auto';
       }
 
       itemsHTML += items.map((it, j) => {
@@ -1084,6 +1108,10 @@ function render() {
         const isSeminarType = /семинар|лекц/i.test(it.label);
         const gradesBtn = isSeminarType ? `<button class="btn-grades" data-id="${course.id}" data-index="${j}" title="Рассчитать балл">📊</button>` : "";
 
+        // Блокировка поля экзамена, если выбран режим автомата у микро
+        const isExam = /экзамен/i.test(it.label);
+        const isDisabled = (course.isAutoPossible && isExam && isMicroAuto);
+
         return `
           <div class="field">
             <label>
@@ -1093,7 +1121,7 @@ function render() {
             <input type="number" min="0" max="10" step="0.01" inputmode="decimal"
                    class="${warnClass}"
                    data-id="${course.id}" data-index="${j}" data-weight="${it.weight}" data-block="${it.isBlock || false}"
-                   value="${val}" placeholder="—" />
+                   value="${isDisabled ? '' : val}" placeholder="${isDisabled ? 'Автомат' : '—'}" ${isDisabled ? 'disabled' : ''} />
           </div>
         `;
       }).join("");
@@ -1108,6 +1136,17 @@ function render() {
       
       const deleteBtn = course.isCustom ? `<button class="btn-delete" data-id="${course.id}" title="Удалить">✕</button>` : "";
       const resetBtn = `<button class="btn-reset" data-id="${course.id}" title="Сбросить баллы">↺ Сбросить</button>`;
+
+      let autoBlockHTML = "";
+      if (course.isAutoPossible) {
+        autoBlockHTML = `
+          <div class="auto-switch-container">
+            <button class="auto-switch-btn ${!isMicroAuto ? 'active' : ''}" data-target-mode="exam">С экзаменом</button>
+            <button class="auto-switch-btn ${isMicroAuto ? 'active' : ''}" data-target-mode="auto">С автоматом</button>
+          </div>
+          <div class="auto-warning" data-auto-warning></div>
+        `;
+      }
 
       html += `
         <div class="${cardClasses}" data-card-id="${course.id}">
@@ -1134,6 +1173,7 @@ function render() {
           </div>
 
           <div class="result-wrapper">
+            ${autoBlockHTML}
             <div class="result">
               <div class="result-info">
                 <div class="result-label">Итог</div>
@@ -1263,7 +1303,6 @@ function attachEvents() {
     });
   });
 
-  // Панель семинаров
   container.querySelectorAll(".btn-grades").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1336,7 +1375,6 @@ function attachEvents() {
     });
   });
 
-  // Ручной ввод
   container.querySelectorAll(".btn-manual").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1380,6 +1418,7 @@ function attachEvents() {
           delete state.active[`${id}:${i}`];
         });
         if (courseHasMode(course)) delete state.active[`${id}:mode`];
+        if (course.isAutoPossible) delete state.active[`${id}:auto-mode`];
         saveState();
         render();
       }
@@ -1442,10 +1481,54 @@ function attachEvents() {
       const course = getAllCourses().find(c => c.id === id);
       const items = getCourseItems(course);
       
+      // Вычисляем финальный балл для сохранения
+      let finalScoreToSave = 0;
+      let isAutoMode = false;
+      
+      if (course.isAutoPossible) {
+        const activeAutoBtn = card.querySelector(".auto-switch-btn.active");
+        isAutoMode = activeAutoBtn && activeAutoBtn.dataset.targetMode === "auto";
+      }
+
+      if (isAutoMode) {
+        // Считаем автомат
+        const examIndex = items.findIndex(it => /экзамен/i.test(it.label));
+        let sumWithoutExam = 0;
+        items.forEach((it, i) => {
+          if (i === examIndex) return;
+          const val = state.active[`${id}:${i}`];
+          if (val !== undefined && val !== "") {
+            const n = parseFloat(String(val).replace(",", "."));
+            const w = parseFloat(it.weight) || 0;
+            if (!isNaN(n)) sumWithoutExam += w * n;
+          }
+        });
+        finalScoreToSave = sumWithoutExam / 0.6;
+      } else {
+        // Считаем обычным способом (с экзаменом)
+        items.forEach((it, i) => {
+          const val = state.active[`${id}:${i}`];
+          if (val !== undefined && val !== "") {
+            const n = parseFloat(String(val).replace(",", "."));
+            const w = parseFloat(it.weight) || 0;
+            if (!isNaN(n)) finalScoreToSave += w * n;
+          }
+        });
+      }
+
+      if (isNaN(finalScoreToSave)) finalScoreToSave = 0;
+      finalScoreToSave = Math.max(0, Math.min(10, finalScoreToSave));
+
+      const roundedDisplay = Math.round(finalScoreToSave);
+      const saveText = isAutoMode ? `Добавить в зачётку оценку ${roundedDisplay} (с автоматом)?` : `Добавить в зачётку оценку ${roundedDisplay} (с экзаменом)?`;
+      
+      if (!confirm(saveText)) return;
+
       state.archive[id] = { 
         data: {}, 
         items: items, 
-        courseInfo: { name: course.name, study: course.study, attest: course.attest, groups: course.groups, isFacultative: course.isFacultative } 
+        courseInfo: { name: course.name, study: course.study, attest: course.attest, groups: course.groups, isFacultative: course.isFacultative },
+        isAuto: isAutoMode // сохраняем флаг, что это была оценка автоматом
       };
       
       items.forEach((_, i) => {
@@ -1461,6 +1544,7 @@ function attachEvents() {
       
       items.forEach((_, i) => delete state.active[`${id}:${i}`]);
       if (courseHasMode(course)) delete state.active[`${id}:mode`];
+      if (course.isAutoPossible) delete state.active[`${id}:auto-mode`];
       
       saveState();
       
@@ -1479,6 +1563,28 @@ function attachEvents() {
       render();
     });
   });
+
+  // Переключатель для Микроэкономики
+  container.querySelectorAll(".auto-switch-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const card = e.target.closest(".card");
+      const id = card.dataset.cardId;
+      const btns = card.querySelectorAll(".auto-switch-btn");
+      btns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      
+      const mode = btn.dataset.targetMode;
+      state.active[`${id}:auto-mode`] = mode;
+      
+      // Если переключились на автомат, нужно очистить поле экзамена
+      if (mode === 'auto') {
+        delete state.active[`${id}:5`]; // индекс 5 - экзамен
+      }
+      
+      saveState();
+      render(); // Полная перерисовка для обновления блокировки поля
+    });
+  });
 }
 
 function onInput(e) {
@@ -1495,10 +1601,10 @@ function onInput(e) {
     else if (num > 10) num = 10;
     else if (num < 0) num = 0;
     
-    if (parseFloat(normalized) > 10) { inp.value = "10"; val = "10"; }
-    else if (parseFloat(normalized) < 0) { inp.value = "0"; val = "0"; }
+    if (num > 10) { inp.value = "10"; val = "10"; }
+    else if (num < 0) { inp.value = "0"; val = "0"; }
     
-    state.active[key] = val;
+    state.active[key] = String(num);
   } else {
     state.active[key] = "";
   }
@@ -1530,13 +1636,11 @@ function updateCard(card) {
   let blockFail = false;
   let blockScore = 10;
 
-  // ГЛОБАЛЬНОЕ ИСПРАВЛЕНИЕ NaN
   inputs.forEach(inp => {
     const rawVal = inp.value;
-    if (rawVal !== "" && rawVal !== null && rawVal !== undefined) {
+    if (rawVal !== "" && rawVal !== null && rawVal !== undefined && !inp.disabled) {
       filledCount++;
       
-      // Убираем пробелы и меняем запятую на точку
       const cleanVal = String(rawVal).replace(",", ".").replace(/\s/g, "");
       const n = parseFloat(cleanVal);
       const w = parseFloat(inp.dataset.weight) || 0;
@@ -1548,44 +1652,59 @@ function updateCard(card) {
         else inp.classList.remove("block-fail");
       }
       
-      // Если n - это реальное число (не NaN), только тогда добавляем в сумму
       if (!isNaN(n)) {
         sum += w * n;
       }
     }
   });
 
+  // Если поле заблокировано (disabled), но при этом у нас режим автомата,
+  // то filledCount не учитывает его, но нам нужно понять, все ли нужные поля заполнены.
+  // Для простоты: если экзамен заблокирован, мы просто не считаем его в filledCount.
+  // Это нормально, так как при сохранении мы просто игнорируем экзамен.
+
   inputs.forEach(inp => {
     if (inp.dataset.block === "true" && inp.value !== "") return;
-    if (inp.value === "" && filledCount > 0) inp.classList.add("warn-border");
+    if (inp.value === "" && filledCount > 0 && !inp.disabled) inp.classList.add("warn-border");
     else inp.classList.remove("warn-border");
   });
 
+  // Обновляем прогресс
+  const totalItemsCount = inputs.length;
+  let actualFilledCount = filledCount;
+  
   card.querySelector(".progress-text").innerHTML = 
-    `${filledCount} / ${items.length} ${filledCount === items.length && items.length > 0 ? '✓' : ''}`;
+    `${actualFilledCount} / ${totalItemsCount} ${actualFilledCount === totalItemsCount && totalItemsCount > 0 ? '✓' : ''}`;
     
   const saveBtn = card.querySelector(".btn-save");
   if (saveBtn) {
-    saveBtn.style.display = filledCount === items.length && items.length > 0 ? 'block' : 'none';
+    // Показываем кнопку, если заполнены все поля, КРОМЕ заблокированных
+    let allRequiredFilled = true;
+    inputs.forEach(inp => {
+      if (inp.disabled) return; // Пропускаем заблокированные
+      if (inp.value === "") allRequiredFilled = false;
+    });
+
+    saveBtn.style.display = allRequiredFilled && totalItemsCount > 0 ? 'block' : 'none';
   }
 
   const exactEl = card.querySelector("[data-exact]");
   const roundedEl = card.querySelector("[data-rounded]");
   const scale5El = card.querySelector("[data-5scale]");
   const warningEl = card.querySelector("[data-warning]");
-
-  if (filledCount === 0) {
+  const autoWarningEl = card.querySelector("[data-auto-warning]");
+  
+  if (filledCount === 0 && !(course.isAutoPossible && card.querySelector(".auto-switch-btn.active")?.dataset.targetMode === 'auto')) {
     exactEl.innerHTML = "— <span>точный</span>";
     roundedEl.textContent = "—";
     roundedEl.className = "result-rounded";
     scale5El.textContent = "";
     warningEl.classList.remove("active");
+    if (autoWarningEl) autoWarningEl.classList.remove("active");
     return;
   }
 
-  // На случай, если sum всё же оказался NaN по какой-то дикой причине
   if (isNaN(sum)) sum = 0;
-
   const clamped = Math.max(0, Math.min(10, sum));
   let finalScore = Math.round(clamped);
   
@@ -1608,13 +1727,69 @@ function updateCard(card) {
       roundedForDisplay = Math.floor(blockScore);
   }
 
-  exactEl.innerHTML = `${clamped.toFixed(2)} <span>точный</span>`;
-  roundedEl.textContent = roundedForDisplay;
-  roundedEl.className = "result-rounded " + 
-    (clamped >= 7 ? "good" : clamped >= 4 ? "warn" : "bad");
+  let displayExact = clamped;
+  let displayRounded = roundedForDisplay;
+  let display5 = roundedForDisplay < 4 ? "Задолженность (2)" : `По 5-балльной: ${convertTo5Scale(roundedForDisplay)}`;
+  let displayClass = "result-rounded " + (clamped >= 7 ? "good" : clamped >= 4 ? "warn" : "bad");
+
+  if (course.isAutoPossible) {
+    const activeBtn = card.querySelector(".auto-switch-btn.active");
+    const isAutoMode = activeBtn && activeBtn.dataset.targetMode === "auto";
     
-  scale5El.textContent = roundedForDisplay < 4 ? "Задолженность (2)" : `По 5-балльной: ${convertTo5Scale(roundedForDisplay)}`;
-  scale5El.style.color = roundedForDisplay < 4 ? "var(--bad)" : "var(--muted)";
+    const examIndex = items.findIndex(it => /экзамен/i.test(it.label));
+    let sumWithoutExam = 0;
+    inputs.forEach((inp, idx) => {
+      if (idx === examIndex) return;
+      const val = inp.value;
+      if (val !== "" && !inp.disabled) {
+        const n = parseFloat(String(val).replace(",", "."));
+        const w = parseFloat(inp.dataset.weight) || 0;
+        if (!isNaN(n)) sumWithoutExam += w * n;
+      }
+    });
+    const autoScore = sumWithoutExam / 0.6;
+    const autoRounded = Math.round(autoScore);
+
+    if (autoWarningEl) {
+      if (autoScore >= 8.0 && !isNaN(autoScore)) {
+        autoWarningEl.textContent = "🎉 Сумма без экзамена / 0.6 ≥ 8.0 — можно претендовать на автомат!";
+        autoWarningEl.classList.add("active");
+      } else {
+        autoWarningEl.classList.remove("active");
+      }
+    }
+
+    if (isAutoMode) {
+      displayExact = autoScore;
+      displayRounded = autoRounded;
+      display5 = autoRounded < 4 ? "Задолженность (2)" : `По 5-балльной: ${convertTo5Scale(autoRounded)}`;
+      displayClass = "result-rounded " + (autoScore >= 7 ? "good" : autoScore >= 4 ? "warn" : "bad");
+      
+      // В режиме автомата игнорируем ошибку блокировки (так как экзамена нет)
+      warningEl.classList.remove("active");
+    }
+  }
+
+  if (course.isSociology) {
+    const mode = state.active[`${course.id}:mode`] || 'auto';
+    if (mode === 'exam') {
+      if (clamped >= 4.0) {
+        warningEl.textContent = "✅ Ваш точный балл ≥ 4.0. Можно претендовать на автомат (без экзамена)!";
+        warningEl.style.color = "var(--good)";
+        warningEl.classList.add("active");
+      } else {
+        warningEl.classList.remove("active");
+      }
+    } else {
+      warningEl.classList.remove("active");
+    }
+  }
+
+  exactEl.innerHTML = `${displayExact.toFixed(2)} <span>точный</span>`;
+  roundedEl.textContent = displayRounded;
+  roundedEl.className = displayClass;
+  scale5El.textContent = display5;
+  scale5El.style.color = displayRounded < 4 ? "var(--bad)" : "var(--muted)";
 }
 
 function calculateTarget(card, targetScore) {
@@ -1631,11 +1806,11 @@ function calculateTarget(card, targetScore) {
     const rawVal = inp.value;
     const weight = parseFloat(inp.dataset.weight) || 0;
     
-    if (rawVal !== "" && rawVal !== null) {
+    if (rawVal !== "" && rawVal !== null && !inp.disabled) {
       const cleanVal = String(rawVal).replace(",", ".").replace(/\s/g, "");
       const n = parseFloat(cleanVal);
       if (!isNaN(n)) currentSum += n * weight;
-    } else {
+    } else if (!inp.disabled) {
       emptyItems.push({ weight: weight, label: items[index].label, isBlock: inp.dataset.block === "true" });
     }
   });
@@ -1703,8 +1878,17 @@ function updateGlobalProgress() {
     if (course.isFacultative && !state.facultativeChoice.includes(course.id)) return;
     
     const items = getCourseItems(course);
-    totalFields += items.length;
-    items.forEach((_, i) => {
+    
+    let isAuto = false;
+    if (course.isAutoPossible) {
+      isAuto = state.active[`${course.id}:auto-mode`] === 'auto';
+    }
+
+    items.forEach((it, i) => {
+      const isExam = /экзамен/i.test(it.label);
+      if (isAuto && isExam) return; // Пропускаем экзамен, если выбран автомат
+      
+      totalFields++;
       const val = state.active[`${course.id}:${i}`];
       if (val !== undefined && val !== "") filledFields++;
     });
@@ -1757,22 +1941,40 @@ function renderRecord() {
       
       const items = arc.items;
       
-      items.forEach((it, i) => {
-        const val = arc.data[`${id}:${i}`];
-        if (val !== undefined && val !== "") {
-          const cleanVal = String(val).replace(",", ".").replace(/\s/g, "");
-          const n = parseFloat(cleanVal);
-          const w = parseFloat(it.weight) || 0;
-          if (!isNaN(n)) sum += w * n;
-          
-          if (it.isBlock) {
-            blockScore = isNaN(n) ? 0 : n;
-            if (blockScore < 4) blockFail = true;
+      if (arc.isAuto) {
+        // Считаем автомат
+        const examIndex = items.findIndex(it => /экзамен/i.test(it.label));
+        let sumWithoutExam = 0;
+        items.forEach((it, i) => {
+          if (i === examIndex) return;
+          const val = arc.data[`${id}:${i}`];
+          if (val !== undefined && val !== "") {
+            const n = parseFloat(String(val).replace(",", "."));
+            const w = parseFloat(it.weight) || 0;
+            if (!isNaN(n)) sumWithoutExam += w * n;
           }
-        }
-      });
+        });
+        clamped = sumWithoutExam / 0.6;
+      } else {
+        // Считаем обычным способом
+        items.forEach((it, i) => {
+          const val = arc.data[`${id}:${i}`];
+          if (val !== undefined && val !== "") {
+            const cleanVal = String(val).replace(",", ".").replace(/\s/g, "");
+            const n = parseFloat(cleanVal);
+            const w = parseFloat(it.weight) || 0;
+            if (!isNaN(n)) sum += w * n;
+            
+            if (it.isBlock) {
+              blockScore = isNaN(n) ? 0 : n;
+              if (blockScore < 4) blockFail = true;
+            }
+          }
+        });
+        clamped = sum;
+      }
       
-      clamped = Math.max(0, Math.min(10, sum));
+      clamped = Math.max(0, Math.min(10, clamped));
       let finalScore = Math.round(clamped);
       
       if (blockFail) finalScore = Math.min(finalScore, Math.floor(blockScore));
@@ -1826,7 +2028,7 @@ function renderRecord() {
             <span>${arc.courseInfo.study}</span>
             <span>${arc.courseInfo.attest}</span>
           </div>
-          <div class="record-exact">Точный балл: ${clamped.toFixed(2)} ${isFailed ? '<span style="color:var(--bad);margin-left:8px;">(Задолженность)</span>' : ''}</div>
+          <div class="record-exact">Точный балл: ${clamped.toFixed(2)} ${isFailed ? '<span style="color:var(--bad);margin-left:8px;">(Задолженность)</span>' : ''} ${arc.isAuto ? '<span style="color:var(--accent);margin-left:8px;">(с автоматом)</span>' : ''}</div>
           ${gpaCheckbox}
         </div>
         <div class="record-scores">
@@ -1872,6 +2074,9 @@ function renderRecord() {
         }
         if (state.archive[id].sociologyMode) {
           state.active[`${id}:mode`] = state.archive[id].sociologyMode;
+        }
+        if (state.archive[id].isAuto) {
+          state.active[`${id}:auto-mode`] = 'auto';
         }
         delete state.archive[id];
         saveState();
@@ -1969,6 +2174,18 @@ document.getElementById("changelogModal").addEventListener("click", (e) => {
   }
 });
 
+document.getElementById("footerFeedback").addEventListener("click", () => {
+  document.getElementById("feedbackModal").classList.add("active");
+});
+document.getElementById("feedbackClose").addEventListener("click", () => {
+  document.getElementById("feedbackModal").classList.remove("active");
+});
+document.getElementById("feedbackModal").addEventListener("click", (e) => {
+  if (e.target === document.getElementById("feedbackModal")) {
+    document.getElementById("feedbackModal").classList.remove("active");
+  }
+});
+
 let customItemCount = 0;
 
 document.getElementById("addCustomBtn").addEventListener("click", () => {
@@ -2055,6 +2272,16 @@ document.getElementById("clearAllBtn").addEventListener("click", () => {
   if(confirm("Вы уверены, что хотите удалить ВСЕ данные?")) {
     state = { active: {}, archive: {}, customCourses: [], electiveChoice: [], facultativeChoice: [] };
     saveState();
+    
+    const oldKeys = [
+      'hse_sociology_grades_final_v5',
+      'hse_sociology_grades_final_v4',
+      'hse_sociology_grades_final_v3',
+      'hse_sociology_grades_final_v2',
+      'hse_sociology_grades_final_v1'
+    ];
+    oldKeys.forEach(k => localStorage.removeItem(k));
+
     render();
     if (viewRecord.style.display !== "none") renderRecord();
   }
